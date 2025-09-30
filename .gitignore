@@ -1,0 +1,9 @@
+# Virtual environment folder
+/venv
+
+# Python artifacts
+__pycache__/
+*.pyc
+
+# Database-specific files (if any)
+*.db

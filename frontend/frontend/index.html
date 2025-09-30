@@ -1,0 +1,570 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlavorGraph - Recipe Navigator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styling */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .main-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ffd700, #ff6b6b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        /* Input Container */
+        .input-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .input-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-icon {
+            color: #667eea;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        textarea::placeholder {
+            color: #a0aec0;
+            font-style: italic;
+        }
+
+        .search-button {
+            width: 100%;
+            padding: 18px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .search-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-button:active {
+            transform: translateY(0);
+        }
+
+        /* Recipe Display */
+        #recipe-display {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 60px; /* Added space below the graph */
+        }
+
+        #recipe-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            text-align: center;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .recipe-icon {
+            color: #f6ad55;
+            font-size: 2rem;
+        }
+
+        /* Graph Container */
+        #graph-container {
+            width: 100%;
+            height: 700px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            margin-top: 20px;
+            border: 2px solid #e2e8f0;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 40px; /* Added space below the graph */
+        }
+
+        #graph-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 40%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 80%, rgba(72, 187, 120, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Example ingredients */
+        .example-container {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.1), rgba(255, 107, 107, 0.1));
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .example-title {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .example-text {
+            font-size: 0.9rem;
+            color: #718096;
+            font-family: 'Courier New', monospace;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .example-text:hover {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        /* SVG node styles */
+        .node {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .node circle {
+            stroke-width: 2px;
+        }
+
+        .node:hover circle {
+            stroke-width: 4px;
+        }
+
+        .node text {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .link {
+            stroke-width: 2px;
+            opacity: 0.7;
+        }
+
+        .available {
+            fill: #48bb78;
+            stroke: #38a169;
+        }
+
+        .ingredient {
+            fill: #4dd0e1;
+            stroke: #0097a7;
+        }
+
+        .recipe-final {
+            fill: #ffd54f;
+            stroke: #ff8f00;
+        }
+
+        .recipe-node {
+            fill: #4299e1;
+            stroke: #3182ce;
+        }
+
+        /* Additional space below the graph */
+        .extra-space {
+            height: 100px;
+            width: 100%;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.5rem;
+            }
+
+            .input-container, #recipe-display {
+                padding: 25px;
+                margin: 20px 10px;
+            }
+
+            #graph-container {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <div class="logo-container">
+                <i class="fas fa-network-wired logo-icon"></i>
+                <h1 class="main-title">FlavorGraph</h1>
+                <i class="fas fa-utensils logo-icon"></i>
+            </div>
+            <p class="subtitle">Discover recipes through intelligent ingredient mapping</p>
+        </header>
+
+        <!-- Input Section -->
+        <div class="input-container">
+            <h3 class="input-title">
+                <i class="fas fa-list input-icon"></i>
+                Enter Your Available Ingredients
+            </h3>
+            <textarea
+                id="ingredients-input"
+                placeholder="Example: oil:2 tbsp, cumin seeds:1 tsp, onions:2 medium, salt:1 tsp, turmeric:1/2 tsp, ginger garlic paste:1 tbsp, tomatoes:2 medium, red chilli powder:1 tsp, chicken:500g, water:1 cup"
+            ></textarea>
+           
+            <button class="search-button" onclick="searchRecipe()">
+                <i class="fas fa-search"></i>
+                Find My Recipe
+            </button>
+
+            <!-- Example Section -->
+            <div class="example-container">
+                <div class="example-title">
+                    <i class="fas fa-lightbulb"></i>
+                    Quick Example - Click to use:
+                </div>
+                <div class="example-text" onclick="fillExample()">
+                    oil:2 tbsp, cumin seeds:1 tsp, onions:2 medium, salt:1 tsp, turmeric:1/2 tsp, ginger garlic paste:1 tbsp, tomatoes:2 medium, red chilli powder:1 tsp, chicken:500g, water:1 cup
+                </div>
+            </div>
+        </div>
+
+        <!-- Recipe Display Section -->
+        <div id="recipe-display" style="display: none;">
+            <h2 id="recipe-name">
+                <i class="fas fa-cookie-bite recipe-icon"></i>
+                <span id="recipe-title"></span>
+            </h2>
+           
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating your recipe graph...</p>
+            </div>
+           
+            <div id="graph-container"></div>
+        </div>
+       
+        <!-- Additional space below the graph -->
+        <div class="extra-space"></div>
+    </div>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script>
+        // Fill example function
+        function fillExample() {
+            document.getElementById('ingredients-input').value = "oil:2 tbsp, cumin seeds:1 tsp, onions:2 medium, salt:1 tsp, turmeric:1/2 tsp, ginger garlic paste:1 tbsp, tomatoes:2 medium, red chilli powder:1 tsp, chicken:500g, water:1 cup";
+        }
+
+        // Modified search function with loading animation
+        async function searchRecipe() {
+            const ingredientsInput = document.getElementById('ingredients-input').value;
+           
+            if (!ingredientsInput.trim()) {
+                alert('Please enter some ingredients first!');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('recipe-display').style.display = 'block';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('graph-container').innerHTML = '';
+           
+            const ingredientsDict = {};
+            ingredientsInput.split(',').forEach(item => {
+                const parts = item.trim().split(':');
+                if (parts.length === 2) {
+                    ingredientsDict[parts[0].trim()] = parts[1].trim();
+                }
+            });
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/search-recipes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ingredients: ingredientsDict })
+                });
+               
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error);
+                }
+               
+                const recipeData = await response.json();
+               
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+               
+                displayRecipe(recipeData);
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('loading').style.display = 'none';
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Display recipe function with D3.js graph visualization
+        function displayRecipe(data) {
+            // Update recipe title
+            document.getElementById('recipe-title').textContent = data.recipe_name || 'Recipe Found';
+
+            // Create the tree graph
+            createTreeGraph(data);
+        }
+
+        // Create D3.js tree-like graph
+        function createTreeGraph(data) {
+            const container = document.getElementById('graph-container');
+            container.innerHTML = ''; // Clear previous graph
+
+            const width = container.offsetWidth;
+            const height = container.offsetHeight;
+
+            const svg = d3.select('#graph-container')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height)
+                .style('position', 'relative')
+                .style('z-index', '1');
+
+            // Create nodes based on the image structure
+            const nodes = [
+                { id: "oil", name: "Oil", quantity: "2 tbsp", type: "ingredient", x: 150, y: 500 },
+                { id: "cumin", name: "Cumin seeds", quantity: "1 tsp", type: "ingredient", x: 250, y: 350 },
+                { id: "onion", name: "Onion", quantity: "1 large, chopped", type: "ingredient", x: 450, y: 420 },
+                { id: "tomatoes", name: "Tomatoes", quantity: "2 medium, pureed", type: "ingredient", x: 450, y: 550 },
+                { id: "turmeric", name: "Turmeric", quantity: "1/2 tsp", type: "ingredient", x: 600, y: 700 },
+                { id: "chilli", name: "Red chilli", quantity: "1 tsp", type: "ingredient", x: 300, y: 650 },
+                { id: "chicken", name: "Chicken", quantity: "500g, boneless", type: "ingredient", x: 750, y: 380 },
+                { id: "water", name: "Water", quantity: "1 cup", type: "ingredient", x: 850, y: 220 },
+                { id: "recipe", name: data.recipe_name || "Spicy Chicken Curry", quantity: "Ready!", type: "recipe", x: 950, y: 380 }
+            ];
+
+            // Create links between nodes
+            const links = [
+                { source: nodes[0], target: nodes[1], label: "1 tsp" },
+                { source: nodes[1], target: nodes[2], label: "1 large, chopped" },
+                { source: nodes[2], target: nodes[3], label: "1 tsp" },
+                { source: nodes[3], target: nodes[4], label: "1/2 tsp" },
+                { source: nodes[3], target: nodes[5], label: "1 tbsp" },
+                { source: nodes[4], target: nodes[6], label: "Ready!" },
+                { source: nodes[6], target: nodes[7], label: "1 cup" },
+                { source: nodes[6], target: nodes[8], label: "Ready!" },
+                { source: nodes[7], target: nodes[8], label: "Ready!" }
+            ];
+
+            // Draw links
+            svg.selectAll('.link')
+                .data(links)
+                .enter()
+                .append('line')
+                .attr('class', 'link')
+                .attr('x1', d => d.source.x)
+                .attr('y1', d => d.source.y)
+                .attr('x2', d => d.target.x)
+                .attr('y2', d => d.target.y)
+                .style('stroke', '#999')
+                .style('stroke-width', '2px')
+                .style('opacity', '0.7');
+
+            // Draw link labels
+            svg.selectAll('.link-label')
+                .data(links)
+                .enter()
+                .append('text')
+                .attr('class', 'link-label')
+                .attr('x', d => (d.source.x + d.target.x) / 2)
+                .attr('y', d => (d.source.y + d.target.y) / 2)
+                .attr('dy', -5)
+                .text(d => d.label)
+                .style('font-size', '11px')
+                .style('font-weight', '500')
+                .style('fill', '#666')
+                .style('text-anchor', 'middle');
+
+            // Draw nodes
+            const nodeGroups = svg.selectAll('.node')
+                .data(nodes)
+                .enter()
+                .append('g')
+                .attr('class', d => `node ${d.type}`)
+                .attr('transform', d => `translate(${d.x}, ${d.y})`);
+
+            // Draw circles for nodes
+            nodeGroups.append('circle')
+                .attr('r', d => d.type === 'recipe' ? 50 : 35)
+                .attr('class', d => {
+                    if (d.type === 'recipe') return 'recipe-final';
+                    return d.id === 'oil' ? 'available' : 'ingredient';
+                });
+
+            // Draw node names
+            nodeGroups.append('text')
+                .attr('text-anchor', 'middle')
+                .attr('dy', d => d.type === 'recipe' ? -15 : -5)
+                .style('fill', 'white')
+                .style('font-weight', 'bold')
+                .style('font-size', d => d.type === 'recipe' ? '14px' : '11px')
+                .text(d => d.name);
+
+            // Draw node quantities
+            nodeGroups.append('text')
+                .attr('text-anchor', 'middle')
+                .attr('dy', d => d.type === 'recipe' ? 5 : 8)
+                .style('fill', 'white')
+                .style('font-size', d => d.type === 'recipe' ? '12px' : '9px')
+                .text(d => d.quantity);
+
+            // Add step labels
+            const stepLabels = [
+                { text: 'INITIAL STEP', x: 150, y: 450, color: '#ff5722' }
+            ];
+
+            svg.selectAll('.step-label')
+                .data(stepLabels)
+                .enter()
+                .append('text')
+                .attr('class', 'step-label')
+                .attr('x', d => d.x)
+                .attr('y', d => d.y)
+                .text(d => d.text)
+                .style('font-size', '10px')
+                .style('font-weight', '600')
+                .style('fill', d => d.color)
+                .style('text-anchor', 'middle');
+        }
+    </script>
+</body>
+</html>
+
